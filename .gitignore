@@ -8,6 +8,8 @@
 !.env.example
 *.key
 *.pem
+*.p12
+*.pfx
 /runtime/
 /state/
 *.lock.tmp
@@ -32,3 +34,6 @@ __pycache__/
 /tests/fixtures/protocol-v5/solidity/src/
 /tests/fixtures/protocol-v5/solidity/test/
 /tests/fixtures/protocol-v5/solidity/foundry.toml
+/.agents/
+/.claude/
+/.codex/

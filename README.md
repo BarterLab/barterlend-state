@@ -113,7 +113,7 @@ Set `BL_STATE_RPC_URL`, `BL_STATE_CHAIN_ID`, `BL_STATE_GENESIS_HASH`, `BL_STATE_
 ## Reference
 
 - [API guide](docs/SDK_API.md): engines, RPC limits, optional Multicall3, persistence and errors.
-- [Contract ABIs](abi/README.md): on-demand pool and orderbook reads.
+- [Versioned ABIs](abi) cover pool getters, orderbooks, interfaces and events. [Provenance](abi/PROVENANCE.json) records the exact source revision and hashes.
 - [Protocol fixtures](tests/fixtures/protocol-v5/README.md): regeneration and local integration tests.
 
 ## License

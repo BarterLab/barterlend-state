@@ -1,6 +1,6 @@
 //! Protocol v5 risk calculations with checked arithmetic and Solidity rounding.
 
-use alloy_primitives::{U256, U512};
+use ruint::aliases::{U256, U512};
 
 use crate::types::{
     MarketRiskConfig, OracleFailure, OracleStatus, PoolRiskConfig, PositionAmounts,
