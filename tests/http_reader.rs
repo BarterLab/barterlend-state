@@ -1083,11 +1083,19 @@ fn absent_block_classification_never_accepts_generic_invalid_params_or_reverts()
     use barterlend_state::rpc::is_missing_block_error;
     let monad="Block requested not found. Request might be querying historical state that is not available. If possible, reformulate query to point to more recent blocks";
     assert!(is_missing_block_error(-32602,monad));
+    assert!(is_missing_block_error(-32014,monad));
     assert!(!is_missing_block_error(3,monad));
     assert!(!is_missing_block_error(-32602,&format!("execution reverted: {monad}")));
     for message in ["invalid params", "invalid params: header not found", "rate limit", "timeout", "blockHash objects unsupported"] {
         assert!(!is_missing_block_error(-32602,message));
+        assert!(!is_missing_block_error(-32014,message));
     }
+    assert!(is_missing_block_error(-32014, "header not found"));
+    for message in ["header not found: invalid params", "BlockOutOfRangeError: block height is 7 but requested was 8"] {
+        assert!(!is_missing_block_error(-32014,message));
+    }
+    assert!(!is_missing_block_error(-32014,&format!("{monad}: execution reverted")));
+    assert!(!is_missing_block_error(-32014,&format!("{monad} (invalid parameter)")));
 }
 
 #[tokio::test]
@@ -1099,7 +1107,9 @@ async fn monad_absent_block_errors_qualify_hash_modes_and_map_pruned_state() {
         "eth_call"=>{
             let pin=&request["params"][1];
             if pin==&json!("0x7") || pin==&json!(block().hash) || pin.get("blockHash")==Some(&json!(block().hash)) {Reply::Result(word(5))}
-            else {Reply::Error(-32602,monad)}
+            else if pin.is_object() {Reply::Error(-32602,monad)}
+            else if pin.is_string() && pin.as_str().is_some_and(|v| v.len()<66) {Reply::Error(-32014,"header not found")}
+            else {Reply::Error(-32014,monad)}
         }
         _=>unreachable!(),
     });
@@ -1108,7 +1118,7 @@ async fn monad_absent_block_errors_qualify_hash_modes_and_map_pruned_state() {
     assert!(capabilities.eip1898 && capabilities.raw_hash && capabilities.number_bracket);
     let unavailable=Server::new(move |request|match request["method"].as_str().unwrap() {
         "eth_getBlockByNumber"=>Reply::Result(header(block())),
-        "eth_call"=>Reply::Error(-32602,monad),
+        "eth_call"=>Reply::Error(-32014,monad),
         _=>unreachable!(),
     });
     let reader=HttpReader::new(&unavailable.url,rpc_config(BlockPinning::NumberBracket)).unwrap();

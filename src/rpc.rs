@@ -21,6 +21,8 @@ pub fn is_missing_block_error(code:i64, message:&str)->bool {
             .iter().any(|specific|message.contains(specific)),
         -32602 => (message.starts_with("blockoutofrangeerror: block height is ") && message.contains(" but requested was "))
             || message.starts_with("block requested not found. request might be querying historical state that is not available."),
+        -32014 => message == "header not found" || message == concat!("block requested not found. request might be querying historical state that is not available. ",
+            "if possible, reformulate query to point to more recent blocks"),
         _ => false,
     }
 }
